@@ -1,1 +1,1 @@
-export const SEARCH_TERM_STORAGE_KEY = 'class-components:last-search-term'
+export const SEARCH_TERM_STORAGE_KEY = 'rick-and-morty-last-search'
