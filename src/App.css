@@ -1,34 +1,30 @@
 .app-shell {
   width: min(960px, 100%);
-  margin: 0 auto;
+  margin: 24px auto;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   box-sizing: border-box;
-}
-
-.page-header {
-  background: #f6f7fb;
-  border: 1px solid #dfe4f0;
+  min-height: calc(100vh - 48px);
+  background: #ffffff;
+  border: 2px solid #d8ddea;
   border-radius: 12px;
-  padding: 16px;
-}
-
-.page-header h1 {
-  margin: 0 0 8px;
-}
-
-.page-header p {
-  margin: 0;
-  color: #4c5670;
 }
 
 .search-section {
-  background: #ffffff;
+  background: #fbfcff;
   border: 1px solid #dfe4f0;
   border-radius: 12px;
   padding: 16px;
+}
+
+.search-section h2,
+.results-section h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2f3a55;
 }
 
 .search-controls {
@@ -56,39 +52,67 @@
 }
 
 .results-section {
-  background: #ffffff;
+  background: #fbfcff;
   border: 1px solid #dfe4f0;
   border-radius: 12px;
   padding: 16px;
-  min-height: 280px;
-}
-
-.results-section h2 {
-  margin: 0 0 12px;
+  min-height: 420px;
 }
 
 .results-list {
-  display: grid;
-  gap: 12px;
-}
-
-.result-card {
   border: 1px solid #dfe4f0;
   border-radius: 10px;
+  overflow: hidden;
+}
+
+.results-header,
+.result-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.35fr) 1fr;
+  gap: 0;
+}
+
+.results-header {
+  background: #f3f6ff;
+  border-bottom: 1px solid #dfe4f0;
+}
+
+.result-row {
+  background: #ffffff;
+  border-bottom: 1px solid #edf1fa;
+}
+
+.result-row:last-child {
+  border-bottom: 0;
+}
+
+.name-cell,
+.description-cell {
+  margin: 0;
   padding: 12px;
   text-align: left;
 }
 
-.result-card h3 {
-  margin: 0 0 4px;
+.results-header .name-cell,
+.results-header .description-cell {
+  font-weight: 700;
+  color: #2f3a55;
 }
 
-.result-card p,
 .empty-state,
 .loading-state,
 .error-state {
   margin: 0;
   color: #4c5670;
+}
+
+.loading-state,
+.empty-state,
+.error-state {
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  text-align: center;
 }
 
 .error-state {

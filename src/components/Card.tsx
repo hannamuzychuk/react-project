@@ -10,9 +10,9 @@ export class Card extends Component<CardProps> {
     const { item } = this.props
 
     return (
-      <article className="result-card">
-        <h3>{item.name}</h3>
-        <p>{item.description}</p>
+      <article className="result-row">
+        <p className="name-cell">{item.name}</p>
+        <p className="description-cell">{item.description}</p>
       </article>
     )
   }

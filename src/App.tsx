@@ -1,6 +1,5 @@
 import { Component } from 'react'
 import { fetchItems } from './api/itemsApi'
-import { Header } from './components/Header'
 import { ResultsSection } from './components/ResultsSection'
 import { Search } from './components/Search'
 import { SEARCH_TERM_STORAGE_KEY } from './constants/storage'
@@ -93,7 +92,6 @@ class App extends Component<object, AppState> {
 
     return (
       <main className="app-shell">
-        <Header />
         <Search
           value={this.state.searchInput}
           onInputChange={this.setSearchInput}

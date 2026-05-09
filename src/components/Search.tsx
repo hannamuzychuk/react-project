@@ -16,6 +16,7 @@ export class Search extends Component<SearchProps> {
 
     return (
       <section className="search-section">
+        <h2>Top controls</h2>
         <div className="search-controls">
           <input
             type="text"
