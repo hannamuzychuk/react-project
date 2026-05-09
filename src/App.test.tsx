@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchItems } from './api/itemsApi'
 import App from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { SEARCH_TERM_STORAGE_KEY } from './constants/storage'
 
 vi.mock('./api/itemsApi', () => ({
@@ -98,5 +99,27 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.queryByText(/loading/i)).toBeNull()
     })
+  })
+
+  it('shows boundary fallback when trigger error button is clicked', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    render(
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>,
+    )
+
+    await waitFor(() => {
+      expect(mockedFetchItems).toHaveBeenCalled()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /trigger error/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/something went wrong/i)).toBeInTheDocument()
+    })
+
+    errorSpy.mockRestore()
   })
 })
