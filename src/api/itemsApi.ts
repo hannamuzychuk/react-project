@@ -1,11 +1,13 @@
-import type { ApiCharacter, ApiResponse, Item } from '../types/items'
+import type { ApiProduct, Item } from '../types/items'
 
-const BASE_URL = 'https://rickandmortyapi.com/api/character'
+const BASE_URL = 'http://makeup-api.herokuapp.com/api/v1/products.json'
 
-const mapCharacterToItem = (character: ApiCharacter): Item => ({
-  id: character.id,
-  name: character.name,
-  description: `${character.species} - ${character.status}`,
+const mapProductToItem = (product: ApiProduct, index: number): Item => ({
+  id: product.id ?? index + 1,
+  name: product.name,
+  description:
+    product.description?.trim() ||
+    `${product.brand ?? 'Unknown brand'} - ${product.product_type ?? 'beauty product'}`,
 })
 
 export const fetchItems = async (searchTerm: string, page = 1): Promise<Item[]> => {
@@ -13,7 +15,7 @@ export const fetchItems = async (searchTerm: string, page = 1): Promise<Item[]> 
   url.searchParams.set('page', String(page))
 
   if (searchTerm.trim().length > 0) {
-    url.searchParams.set('name', searchTerm)
+    url.searchParams.set('brand', searchTerm)
   }
 
   const response = await fetch(url.toString())
@@ -26,6 +28,6 @@ export const fetchItems = async (searchTerm: string, page = 1): Promise<Item[]> 
     throw new Error(`Request failed with status ${response.status}`)
   }
 
-  const data = (await response.json()) as ApiResponse
-  return data.results.map(mapCharacterToItem)
+  const data = (await response.json()) as ApiProduct[]
+  return data.map(mapProductToItem)
 }

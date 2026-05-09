@@ -1,12 +1,9 @@
-export interface ApiCharacter {
-  id: number
+export interface ApiProduct {
+  id?: number
   name: string
-  species: string
-  status: string
-}
-
-export interface ApiResponse {
-  results: ApiCharacter[]
+  brand: string | null
+  product_type: string | null
+  description: string | null
 }
 
 export interface Item {

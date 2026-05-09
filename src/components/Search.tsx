@@ -21,8 +21,8 @@ export class Search extends Component<SearchProps> {
             type="text"
             value={value}
             onChange={this.handleChange}
-            placeholder="Search character by full name"
-            aria-label="Search character input"
+            placeholder="Search by brand, e.g. maybelline"
+            aria-label="Search product brand input"
           />
           <button type="button" onClick={onSearch}>
             Search
