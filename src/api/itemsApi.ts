@@ -21,10 +21,6 @@ export const fetchItems = async (searchTerm: string, page = 1): Promise<Item[]> 
   const response = await fetch(url.toString())
 
   if (!response.ok) {
-    if (response.status === 404) {
-      return []
-    }
-
     throw new Error(`Request failed with status ${response.status}`)
   }
 

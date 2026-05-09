@@ -1,6 +1,5 @@
 import { Component } from 'react'
 import { fetchItems } from './api/itemsApi'
-import { ErrorBoundary } from './components/ErrorBoundary'
 import { Header } from './components/Header'
 import { ResultsSection } from './components/ResultsSection'
 import { Search } from './components/Search'
@@ -93,28 +92,26 @@ class App extends Component<object, AppState> {
     }
 
     return (
-      <ErrorBoundary>
-        <main className="app-shell">
-          <Header />
-          <Search
-            value={this.state.searchInput}
-            onInputChange={this.setSearchInput}
-            onSearch={this.handleSearch}
-          />
-          <ResultsSection
-            isLoading={this.state.isLoading}
-            errorMessage={this.state.errorMessage}
-            items={this.state.items}
-          />
-          <button
-            type="button"
-            className="error-test-button"
-            onClick={this.triggerBoundaryError}
-          >
-            Trigger Error
-          </button>
-        </main>
-      </ErrorBoundary>
+      <main className="app-shell">
+        <Header />
+        <Search
+          value={this.state.searchInput}
+          onInputChange={this.setSearchInput}
+          onSearch={this.handleSearch}
+        />
+        <ResultsSection
+          isLoading={this.state.isLoading}
+          errorMessage={this.state.errorMessage}
+          items={this.state.items}
+        />
+        <button
+          type="button"
+          className="error-test-button"
+          onClick={this.triggerBoundaryError}
+        >
+          Trigger Error
+        </button>
+      </main>
     )
   }
 }
