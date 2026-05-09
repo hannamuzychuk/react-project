@@ -1,42 +1,31 @@
-import type { Item, ItemsResponse } from '../types/items'
+import type { ApiCharacter, ApiResponse, Item } from '../types/items'
 
-const BASE_URL = 'https://dummyjson.com/products'
-const PAGE_LIMIT = 12
+const BASE_URL = 'https://rickandmortyapi.com/api/character'
 
-interface DummyJsonProduct {
-  id: number
-  title: string
-  description: string
-}
-
-interface DummyJsonResponse {
-  products: DummyJsonProduct[]
-  total: number
-}
-
-const toItem = (product: DummyJsonProduct): Item => ({
-  id: product.id,
-  name: product.title,
-  description: product.description,
+const mapCharacterToItem = (character: ApiCharacter): Item => ({
+  id: character.id,
+  name: character.name,
+  description: `${character.species} - ${character.status}`,
 })
 
-export const fetchItems = async (searchTerm: string): Promise<ItemsResponse> => {
-  const trimmedTerm = searchTerm.trim()
-  const endpoint =
-    trimmedTerm.length > 0
-      ? `${BASE_URL}/search?q=${encodeURIComponent(trimmedTerm)}&limit=${PAGE_LIMIT}&skip=0`
-      : `${BASE_URL}?limit=${PAGE_LIMIT}&skip=0`
+export const fetchItems = async (searchTerm: string, page = 1): Promise<Item[]> => {
+  const url = new URL(BASE_URL)
+  url.searchParams.set('page', String(page))
 
-  const response = await fetch(endpoint)
+  if (searchTerm.trim().length > 0) {
+    url.searchParams.set('name', searchTerm)
+  }
+
+  const response = await fetch(url.toString())
 
   if (!response.ok) {
-    throw new Error('Could not load items. Please try again.')
+    if (response.status === 404) {
+      return []
+    }
+
+    throw new Error(`Request failed with status ${response.status}`)
   }
 
-  const data = (await response.json()) as DummyJsonResponse
-
-  return {
-    items: data.products.map(toItem),
-    total: data.total,
-  }
+  const data = (await response.json()) as ApiResponse
+  return data.results.map(mapCharacterToItem)
 }
