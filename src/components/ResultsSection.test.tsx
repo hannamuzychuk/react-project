@@ -6,7 +6,7 @@ describe('ResultsSection', () => {
   it('shows loading state when request is in progress', () => {
     render(<ResultsSection isLoading errorMessage={null} items={[]} />)
 
-    expect(screen.getByText(/loading/i)).toBeTruthy()
+    expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
   it('shows error message when request fails', () => {
@@ -20,7 +20,7 @@ describe('ResultsSection', () => {
 
     expect(
       screen.getByText('Could not load data. Please try again later.'),
-    ).toBeTruthy()
+    ).toBeInTheDocument()
   })
 
   it('shows items list when loading is finished and no error exists', () => {
@@ -35,7 +35,7 @@ describe('ResultsSection', () => {
       />,
     )
 
-    expect(screen.getByText('Lipstick')).toBeTruthy()
-    expect(screen.getByText('Mascara')).toBeTruthy()
+    expect(screen.getByText('Lipstick')).toBeInTheDocument()
+    expect(screen.getByText('Mascara')).toBeInTheDocument()
   })
 })

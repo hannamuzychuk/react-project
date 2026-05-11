@@ -14,7 +14,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     )
 
-    expect(screen.getByText('Safe content')).toBeTruthy()
+    expect(screen.getByText('Safe content')).toBeInTheDocument()
   })
 
   it('shows fallback UI and logs error when child throws', () => {
@@ -26,8 +26,8 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     )
 
-    expect(screen.getByText(/something went wrong/i)).toBeTruthy()
-    expect(screen.getByText(/please refresh the page and try again/i)).toBeTruthy()
+    expect(screen.getByText(/something went wrong/i)).toBeInTheDocument()
+    expect(screen.getByText(/please refresh the page and try again/i)).toBeInTheDocument()
     expect(errorSpy).toHaveBeenCalled()
 
     errorSpy.mockRestore()

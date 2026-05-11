@@ -14,7 +14,7 @@ describe('Card', () => {
       />,
     )
 
-    expect(screen.getByText('Lipstick')).toBeTruthy()
-    expect(screen.getByText('Matte and long-lasting')).toBeTruthy()
+    expect(screen.getByText('Lipstick')).toBeInTheDocument()
+    expect(screen.getByText('Matte and long-lasting')).toBeInTheDocument()
   })
 })

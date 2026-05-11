@@ -43,6 +43,15 @@ describe('fetchItems', () => {
     await expect(fetchItems('brand', 1)).rejects.toThrow('Request failed with status 500')
   })
 
+  it('throws error for 4xx response', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 404,
+    } as Response)
+
+    await expect(fetchItems('brand', 1)).rejects.toThrow('Request failed with status 404')
+  })
+
   it('uses fallback description and generated id when fields are missing', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,

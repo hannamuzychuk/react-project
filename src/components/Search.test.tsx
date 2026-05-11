@@ -6,8 +6,8 @@ describe('Search', () => {
   it('renders search input and search button', () => {
     render(<Search value="" onInputChange={vi.fn()} onSearch={vi.fn()} />)
 
-    expect(screen.getByRole('textbox')).toBeTruthy()
-    expect(screen.getByRole('button', { name: /search/i })).toBeTruthy()
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument()
   })
 
   it('calls onInputChange when user types', () => {

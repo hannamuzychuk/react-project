@@ -6,7 +6,7 @@ describe('CardList', () => {
   it('renders empty state when items array is empty', () => {
     render(<CardList items={[]} />)
 
-    expect(screen.getByText(/no matching items found/i)).toBeTruthy()
+    expect(screen.getByText(/no matching items found/i)).toBeInTheDocument()
   })
 
   it('renders header and all items when data is provided', () => {
@@ -19,9 +19,9 @@ describe('CardList', () => {
       />,
     )
 
-    expect(screen.getByText('Item Name')).toBeTruthy()
-    expect(screen.getByText('Item Description')).toBeTruthy()
-    expect(screen.getByText('Lipstick')).toBeTruthy()
-    expect(screen.getByText('Mascara')).toBeTruthy()
+    expect(screen.getByText('Item Name')).toBeInTheDocument()
+    expect(screen.getByText('Item Description')).toBeInTheDocument()
+    expect(screen.getByText('Lipstick')).toBeInTheDocument()
+    expect(screen.getByText('Mascara')).toBeInTheDocument()
   })
 })
