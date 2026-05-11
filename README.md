@@ -1,73 +1,83 @@
-# React + TypeScript + Vite
+# Beauty Product Finder (React + TypeScript)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A cosmetic product search application using an external API.  
+This project was prepared as an assignment focused on testing React class components.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript
+- Vite
+- Vitest
+- React Testing Library
+- `@testing-library/jest-dom`
+- Husky (pre-push hook)
 
-## React Compiler
+## Run the project
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Available scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev           # start the app in development mode
+npm run build         # create production build
+npm run preview       # preview production build
+npm run lint          # lint
+npm run test          # run tests
+npm run test:watch    # run tests in watch mode
+npm run test:coverage # run tests with coverage report
 ```
+
+## Tests
+
+The tests follow a behavior-focused approach: they verify what users see and do, not implementation details.
+
+Covered areas:
+
+- component rendering and conditional UI
+- user interactions (typing, clicking)
+- API success and error scenarios
+- localStorage behavior (read/write/overwrite)
+- Error Boundary behavior (fallback UI + error logging)
+
+### Test structure
+
+- component tests: `src/**/*.test.tsx`
+- API tests: `src/api/itemsApi.test.ts`
+- test setup: `src/test/setupTests.ts`
+- shared helpers:
+  - `src/test/mocks.ts`
+  - `src/test/testUtils.ts`
+
+## Coverage
+
+Coverage configuration is defined in `vite.config.ts`.
+
+Global coverage thresholds:
+
+- statements: 80%
+- branches: 50%
+- functions: 50%
+- lines: 50%
+
+Current result (after `npm run test:coverage`):
+
+- statements: 100%
+- branches: 97.14%
+- functions: 100%
+- lines: 100%
+
+## Husky
+
+The pre-push hook runs tests before pushing changes:
+
+- `.husky/pre-push` -> `npm run test`
+
+## Assignment assumptions
+
+- components remain class-based (no conversion to functional components at this stage),
+- tests should remain stable after future refactoring,
+- all external API calls are mocked.
