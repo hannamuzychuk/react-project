@@ -4,6 +4,7 @@ import { fetchItems } from './api/itemsApi'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SEARCH_TERM_STORAGE_KEY } from './constants/storage'
+import { createDeferredPromise } from './test/testUtils'
 
 vi.mock('./api/itemsApi', () => ({
   fetchItems: vi.fn(),
@@ -80,13 +81,8 @@ describe('App', () => {
   })
 
   it('shows loading state while request is pending', async () => {
-    let resolveRequest: (value: []) => void = () => {}
-    const pendingRequest = new Promise<[]>((
-      resolve,
-    ) => {
-      resolveRequest = resolve
-    })
-    mockedFetchItems.mockReturnValueOnce(pendingRequest)
+    const deferredRequest = createDeferredPromise<[]>()
+    mockedFetchItems.mockReturnValueOnce(deferredRequest.promise)
 
     render(<App />)
 
@@ -94,7 +90,7 @@ describe('App', () => {
       expect(screen.getByRole('status')).toBeInTheDocument()
     })
 
-    resolveRequest([])
+    deferredRequest.resolve([])
 
     await waitFor(() => {
       expect(screen.queryByText(/loading/i)).toBeNull()
