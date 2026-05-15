@@ -1,3 +1,77 @@
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #dfe4f0;
+}
+
+.page-header__text h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: #2f3a55;
+}
+
+.page-header__text p {
+  margin: 0;
+  color: #4c5670;
+}
+
+.page-header__nav {
+  display: flex;
+  gap: 8px;
+}
+
+.page-header__nav-link {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #2f3a55;
+  border: 1px solid transparent;
+}
+
+.page-header__nav-link:hover {
+  border-color: #b8c3da;
+}
+
+.page-header__nav-link.page-header__nav-link--active {
+  background: #e9f0ff;
+  border-color: #2d62ff;
+  color: #1a3faa;
+}
+
+.about-section {
+  background: #fbfcff;
+  border: 1px solid #dfe4f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.about-section h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2f3a55;
+}
+
+.about-section p {
+  margin: 0 0 12px;
+  color: #4c5670;
+  line-height: 1.5;
+}
+
+.about-section p:last-child {
+  margin-bottom: 0;
+}
+
+.about-section a {
+  color: #2d62ff;
+  font-weight: 600;
+}
+
 .app-shell {
   width: min(960px, 100%);
   margin: 24px auto;

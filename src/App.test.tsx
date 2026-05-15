@@ -180,6 +180,24 @@ describe('App', () => {
     expect(localStorage.getItem(SEARCH_TERM_STORAGE_KEY)).toBe('nyx')
   })
 
+  it('navigates to About when About link is clicked', async () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => {
+      expect(mockedFetchItems).toHaveBeenCalled()
+    })
+
+    fireEvent.click(screen.getByRole('link', { name: /^about$/i }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /^about$/i })).toBeInTheDocument()
+    })
+  })
+
   it('shows boundary fallback when trigger error button is clicked', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
