@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchItems } from './api/itemsApi'
 import App from './App'
@@ -22,7 +23,11 @@ describe('App', () => {
   it('loads initial data using search term from localStorage', async () => {
     localStorage.setItem(SEARCH_TERM_STORAGE_KEY, 'maybelline')
 
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(mockedFetchItems).toHaveBeenCalledWith('maybelline', 1)
@@ -33,7 +38,11 @@ describe('App', () => {
   })
 
   it('loads all items on mount when localStorage is empty', async () => {
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(mockedFetchItems).toHaveBeenCalledWith('', 1)
@@ -41,7 +50,11 @@ describe('App', () => {
   })
 
   it('trims input, saves value, and triggers search request', async () => {
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(mockedFetchItems).toHaveBeenCalledWith('', 1)
@@ -59,7 +72,11 @@ describe('App', () => {
 
   it('does not trigger new request when search text has not changed', async () => {
     localStorage.setItem(SEARCH_TERM_STORAGE_KEY, 'maybelline')
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(mockedFetchItems).toHaveBeenCalledTimes(1)
@@ -71,7 +88,11 @@ describe('App', () => {
 
   it('shows API error message when request fails', async () => {
     mockedFetchItems.mockRejectedValueOnce(new Error('API failed'))
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(
@@ -84,7 +105,11 @@ describe('App', () => {
     const deferredRequest = createDeferredPromise<[]>()
     mockedFetchItems.mockReturnValueOnce(deferredRequest.promise)
 
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toBeInTheDocument()
@@ -102,7 +127,11 @@ describe('App', () => {
       { id: 1, name: 'Lipstick', description: 'Matte finish' },
     ])
 
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     expect(await screen.findByText('Lipstick')).toBeInTheDocument()
     expect(screen.getByText('Matte finish')).toBeInTheDocument()
@@ -110,7 +139,11 @@ describe('App', () => {
 
   it('saves empty string and reloads full list when searching whitespace', async () => {
     localStorage.setItem(SEARCH_TERM_STORAGE_KEY, 'maybelline')
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(mockedFetchItems).toHaveBeenCalledWith('maybelline', 1)
@@ -128,7 +161,11 @@ describe('App', () => {
 
   it('overwrites existing localStorage value when a new search is submitted', async () => {
     localStorage.setItem(SEARCH_TERM_STORAGE_KEY, 'old-brand')
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
 
     await waitFor(() => {
       expect(mockedFetchItems).toHaveBeenCalledWith('old-brand', 1)
@@ -147,9 +184,11 @@ describe('App', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     render(
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>,
+      <MemoryRouter>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </MemoryRouter>,
     )
 
     await waitFor(() => {
