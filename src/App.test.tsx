@@ -1,11 +1,33 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import {
+  MemoryRouter,
+  RouterProvider,
+  createMemoryRouter,
+} from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchItems } from './api/itemsApi'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SEARCH_TERM_STORAGE_KEY } from './constants/storage'
+import { AboutPage } from './pages/AboutPage'
+import { HomePage } from './pages/HomePage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { createDeferredPromise } from './test/testUtils'
+
+function renderAppAt(initialEntry: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <HomePage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+    { initialEntries: [initialEntry] },
+  )
+
+  render(<RouterProvider router={router} />)
+
+  return router
+}
 
 vi.mock('./api/itemsApi', () => ({
   fetchItems: vi.fn(),
@@ -195,6 +217,78 @@ describe('App', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /^about$/i })).toBeInTheDocument()
+    })
+  })
+
+  it('loads items for the page from the URL query parameter', async () => {
+    renderAppAt('/?page=2')
+
+    await waitFor(() => {
+      expect(mockedFetchItems).toHaveBeenCalledWith('', 2)
+    })
+  })
+
+  it('shows pagination after items load and fetches the next page from the URL', async () => {
+    mockedFetchItems.mockResolvedValue([
+      { id: 1, name: 'Lipstick', description: 'Matte finish' },
+    ])
+
+    const router = renderAppAt('/')
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('navigation', { name: /results pagination/i }),
+      ).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /next/i }))
+
+    await waitFor(() => {
+      expect(mockedFetchItems).toHaveBeenLastCalledWith('', 2)
+      expect(router.state.location.search).toBe('?page=2')
+    })
+  })
+
+  it('hides pagination controls while results are loading', async () => {
+    const deferredRequest = createDeferredPromise<
+      { id: number; name: string; description: string }[]
+    >()
+    mockedFetchItems.mockReturnValueOnce(deferredRequest.promise)
+
+    renderAppAt('/')
+
+    expect(
+      screen.queryByRole('navigation', { name: /results pagination/i }),
+    ).toBeNull()
+
+    deferredRequest.resolve([
+      { id: 1, name: 'Lipstick', description: 'Matte finish' },
+    ])
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('navigation', { name: /results pagination/i }),
+      ).toBeInTheDocument()
+    })
+  })
+
+  it('resets page to 1 in the URL when a new search is submitted', async () => {
+    mockedFetchItems.mockResolvedValue([
+      { id: 1, name: 'Lipstick', description: 'Matte finish' },
+    ])
+
+    const router = renderAppAt('/?page=2')
+
+    await waitFor(() => {
+      expect(mockedFetchItems).toHaveBeenCalledWith('', 2)
+    })
+
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'nyx' } })
+    fireEvent.click(screen.getByRole('button', { name: /search/i }))
+
+    await waitFor(() => {
+      expect(mockedFetchItems).toHaveBeenLastCalledWith('nyx', 1)
+      expect(router.state.location.search).toBe('')
     })
   })
 
