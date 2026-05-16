@@ -1,7 +1,7 @@
 # Beauty Product Finder (React + TypeScript)
 
 A cosmetic product search application using an external API.  
-This project was prepared as an assignment focused on testing React class components.
+This project was prepared as an RS School assignment focused on React hooks, routing, and testing.
 
 ## Tech Stack
 
@@ -78,6 +78,6 @@ The pre-push hook runs tests before pushing changes:
 
 ## Assignment assumptions
 
-- components remain class-based (no conversion to functional components at this stage),
+- UI components are functional; only `ErrorBoundary` remains a class component,
 - tests should remain stable after future refactoring,
 - all external API calls are mocked.
