@@ -1,6 +1,7 @@
 import type { ApiProduct, Item } from '../types/items'
 
-const BASE_URL = 'https://makeup-api.herokuapp.com/api/v1/products.json'
+const PRODUCTS_URL = 'https://makeup-api.herokuapp.com/api/v1/products.json'
+const PRODUCT_BY_ID_URL = 'https://makeup-api.herokuapp.com/api/v1/products'
 
 const mapProductToItem = (product: ApiProduct, index: number): Item => ({
   id: product.id ?? index + 1,
@@ -8,10 +9,22 @@ const mapProductToItem = (product: ApiProduct, index: number): Item => ({
   description:
     product.description?.trim() ||
     `${product.brand ?? 'Unknown brand'} - ${product.product_type ?? 'beauty product'}`,
+  imageUrl: product.image_link?.trim() || null,
 })
 
+export const fetchItemById = async (id: number): Promise<Item> => {
+  const response = await fetch(`${PRODUCT_BY_ID_URL}/${id}.json`)
+
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`)
+  }
+
+  const data = (await response.json()) as ApiProduct
+  return mapProductToItem(data, id)
+}
+
 export const fetchItems = async (searchTerm: string, page = 1): Promise<Item[]> => {
-  const url = new URL(BASE_URL)
+  const url = new URL(PRODUCTS_URL)
   url.searchParams.set('page', String(page))
 
   if (searchTerm.trim().length > 0) {

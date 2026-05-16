@@ -1,10 +1,18 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ResultsSection } from './ResultsSection'
 
 describe('ResultsSection', () => {
   it('shows loading state when request is in progress', () => {
-    render(<ResultsSection isLoading errorMessage={null} items={[]} />)
+    render(
+      <ResultsSection
+        isLoading
+        errorMessage={null}
+        items={[]}
+        selectedItemId={null}
+        onItemSelect={vi.fn()}
+      />,
+    )
 
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
@@ -15,6 +23,8 @@ describe('ResultsSection', () => {
         isLoading={false}
         errorMessage="Could not load data. Please try again later."
         items={[]}
+        selectedItemId={null}
+        onItemSelect={vi.fn()}
       />,
     )
 
@@ -29,9 +39,21 @@ describe('ResultsSection', () => {
         isLoading={false}
         errorMessage={null}
         items={[
-          { id: 1, name: 'Lipstick', description: 'Red matte lipstick' },
-          { id: 2, name: 'Mascara', description: 'Waterproof mascara' },
+          {
+            id: 1,
+            name: 'Lipstick',
+            description: 'Red matte lipstick',
+            imageUrl: null,
+          },
+          {
+            id: 2,
+            name: 'Mascara',
+            description: 'Waterproof mascara',
+            imageUrl: null,
+          },
         ]}
+        selectedItemId={1}
+        onItemSelect={vi.fn()}
       />,
     )
 

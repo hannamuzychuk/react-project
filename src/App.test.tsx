@@ -5,19 +5,24 @@ import {
   createMemoryRouter,
 } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchItems } from './api/itemsApi'
+import { fetchItemById, fetchItems } from './api/itemsApi'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SEARCH_TERM_STORAGE_KEY } from './constants/storage'
 import { AboutPage } from './pages/AboutPage'
-import { HomePage } from './pages/HomePage'
+import { HomeLayout } from './pages/HomeLayout'
+import { ItemDetailsPanel } from './pages/ItemDetailsPanel'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { createDeferredPromise } from './test/testUtils'
 
 function renderAppAt(initialEntry: string) {
   const router = createMemoryRouter(
     [
-      { path: '/', element: <HomePage /> },
+      {
+        path: '/',
+        element: <HomeLayout />,
+        children: [{ index: true, element: <ItemDetailsPanel /> }],
+      },
       { path: '/about', element: <AboutPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
@@ -31,15 +36,23 @@ function renderAppAt(initialEntry: string) {
 
 vi.mock('./api/itemsApi', () => ({
   fetchItems: vi.fn(),
+  fetchItemById: vi.fn(),
 }))
 
 const mockedFetchItems = vi.mocked(fetchItems)
+const mockedFetchItemById = vi.mocked(fetchItemById)
 
 describe('App', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.clearAllMocks()
     mockedFetchItems.mockResolvedValue([])
+    mockedFetchItemById.mockResolvedValue({
+      id: 1,
+      name: 'Detail item',
+      description: 'Detail description',
+      imageUrl: 'https://example.com/detail.jpg',
+    })
   })
 
   it('loads initial data using search term from localStorage', async () => {
@@ -146,7 +159,12 @@ describe('App', () => {
 
   it('renders fetched items after successful API response', async () => {
     mockedFetchItems.mockResolvedValueOnce([
-      { id: 1, name: 'Lipstick', description: 'Matte finish' },
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
     ])
 
     render(
@@ -230,7 +248,12 @@ describe('App', () => {
 
   it('shows pagination after items load and fetches the next page from the URL', async () => {
     mockedFetchItems.mockResolvedValue([
-      { id: 1, name: 'Lipstick', description: 'Matte finish' },
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
     ])
 
     const router = renderAppAt('/')
@@ -251,7 +274,12 @@ describe('App', () => {
 
   it('hides pagination controls while results are loading', async () => {
     const deferredRequest = createDeferredPromise<
-      { id: number; name: string; description: string }[]
+      {
+        id: number
+        name: string
+        description: string
+        imageUrl: string | null
+      }[]
     >()
     mockedFetchItems.mockReturnValueOnce(deferredRequest.promise)
 
@@ -262,7 +290,12 @@ describe('App', () => {
     ).toBeNull()
 
     deferredRequest.resolve([
-      { id: 1, name: 'Lipstick', description: 'Matte finish' },
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
     ])
 
     await waitFor(() => {
@@ -274,7 +307,12 @@ describe('App', () => {
 
   it('resets page to 1 in the URL when a new search is submitted', async () => {
     mockedFetchItems.mockResolvedValue([
-      { id: 1, name: 'Lipstick', description: 'Matte finish' },
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
     ])
 
     const router = renderAppAt('/?page=2')
@@ -289,6 +327,107 @@ describe('App', () => {
     await waitFor(() => {
       expect(mockedFetchItems).toHaveBeenLastCalledWith('nyx', 1)
       expect(router.state.location.search).toBe('')
+    })
+  })
+
+  it('does not show details panel on initial load', async () => {
+    mockedFetchItems.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
+    ])
+
+    renderAppAt('/')
+
+    await waitFor(() => {
+      expect(screen.getByText('Lipstick')).toBeInTheDocument()
+    })
+
+    expect(
+      screen.queryByRole('heading', { name: /^item details$/i }),
+    ).toBeNull()
+    expect(mockedFetchItemById).not.toHaveBeenCalled()
+  })
+
+  it('opens details in outlet when an item is clicked and syncs URL', async () => {
+    mockedFetchItems.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
+    ])
+    mockedFetchItemById.mockResolvedValueOnce({
+      id: 1,
+      name: 'Lipstick',
+      description: 'Matte finish',
+      imageUrl: 'https://example.com/lipstick.jpg',
+    })
+
+    const router = renderAppAt('/?page=2')
+
+    await screen.findByText('Lipstick')
+    fireEvent.click(screen.getByRole('button', { name: /lipstick/i }))
+
+    await waitFor(() => {
+      expect(mockedFetchItemById).toHaveBeenCalledWith(1)
+      expect(router.state.location.search).toContain('details=1')
+      expect(router.state.location.search).toContain('page=2')
+    })
+
+    expect(
+      screen.getByRole('heading', { name: /^item details$/i }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText('Lipstick').length).toBeGreaterThan(1)
+  })
+
+  it('closes details when close button is clicked', async () => {
+    mockedFetchItems.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
+    ])
+
+    const router = renderAppAt('/?details=1')
+
+    await waitFor(() => {
+      expect(mockedFetchItemById).toHaveBeenCalledWith(1)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /close details panel/i }))
+
+    await waitFor(() => {
+      expect(router.state.location.search).not.toContain('details=')
+    })
+  })
+
+  it('closes details when the main panel is clicked', async () => {
+    mockedFetchItems.mockResolvedValueOnce([
+      {
+        id: 1,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
+      },
+    ])
+
+    const router = renderAppAt('/?details=1')
+
+    await waitFor(() => {
+      expect(mockedFetchItemById).toHaveBeenCalledWith(1)
+    })
+
+    fireEvent.click(screen.getByRole('heading', { name: /^results$/i }))
+
+    await waitFor(() => {
+      expect(router.state.location.search).not.toContain('details=')
     })
   })
 

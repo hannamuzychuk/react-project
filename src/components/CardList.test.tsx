@@ -1,10 +1,12 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CardList } from './CardList'
 
 describe('CardList', () => {
   it('renders empty state when items array is empty', () => {
-    render(<CardList items={[]} />)
+    render(
+      <CardList items={[]} selectedItemId={null} onItemSelect={vi.fn()} />,
+    )
 
     expect(screen.getByText(/no matching items found/i)).toBeInTheDocument()
   })
@@ -13,9 +15,21 @@ describe('CardList', () => {
     render(
       <CardList
         items={[
-          { id: 1, name: 'Lipstick', description: 'Red matte lipstick' },
-          { id: 2, name: 'Mascara', description: 'Waterproof mascara' },
+          {
+            id: 1,
+            name: 'Lipstick',
+            description: 'Red matte lipstick',
+            imageUrl: null,
+          },
+          {
+            id: 2,
+            name: 'Mascara',
+            description: 'Waterproof mascara',
+            imageUrl: null,
+          },
         ]}
+        selectedItemId={1}
+        onItemSelect={vi.fn()}
       />,
     )
 

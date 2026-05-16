@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchItems } from './itemsApi'
+import { fetchItemById, fetchItems } from './itemsApi'
 import { getFetchCalledUrl, mockFetchResponse } from '../test/mocks'
 
 describe('fetchItems', () => {
@@ -17,6 +17,7 @@ describe('fetchItems', () => {
           description: 'Matte finish',
           brand: 'maybelline',
           product_type: 'lipstick',
+          image_link: 'https://example.com/lipstick.jpg',
         },
       ],
     })
@@ -31,6 +32,7 @@ describe('fetchItems', () => {
         id: 10,
         name: 'Lipstick',
         description: 'Matte finish',
+        imageUrl: 'https://example.com/lipstick.jpg',
       },
     ])
   })
@@ -73,8 +75,35 @@ describe('fetchItems', () => {
         id: 1,
         name: 'Unknown product',
         description: 'Unknown brand - beauty product',
+        imageUrl: null,
       },
     ])
+  })
+
+  it('returns a single item by id', async () => {
+    const fetchSpy = mockFetchResponse({
+      ok: true,
+      jsonData: {
+        id: 10,
+        name: 'Lipstick',
+        description: 'Matte finish',
+        brand: 'maybelline',
+        product_type: 'lipstick',
+        image_link: 'https://example.com/lipstick.jpg',
+      },
+    })
+
+    const item = await fetchItemById(10)
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://makeup-api.herokuapp.com/api/v1/products/10.json',
+    )
+    expect(item).toEqual({
+      id: 10,
+      name: 'Lipstick',
+      description: 'Matte finish',
+      imageUrl: 'https://example.com/lipstick.jpg',
+    })
   })
 
   it('does not append brand query when search term is empty after trim', async () => {

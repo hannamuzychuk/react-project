@@ -1,21 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { fetchItems } from '../api/itemsApi'
 import { Header } from '../components/Header'
 import { Pagination } from '../components/Pagination'
 import { ResultsSection } from '../components/ResultsSection'
 import { Search } from '../components/Search'
 import {
+  DETAILS_QUERY_PARAM,
   PAGE_QUERY_PARAM,
+  applyDetailsToSearchParams,
   applyPageToSearchParams,
+  clearDetailsFromSearchParams,
+  parseDetailsId,
   parsePageParam,
+  resetListSearchParams,
 } from '../constants/routing'
 import { SEARCH_TERM_STORAGE_KEY } from '../constants/storage'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import type { Item } from '../types/items'
 import '../App.css'
 
-export function HomePage() {
+export function HomeLayout() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [storedSearch, setStoredSearch] = useLocalStorage(
     SEARCH_TERM_STORAGE_KEY,
@@ -33,6 +38,13 @@ export function HomePage() {
     () => parsePageParam(searchParams.get(PAGE_QUERY_PARAM)),
     [searchParams],
   )
+
+  const selectedItemId = useMemo(
+    () => parseDetailsId(searchParams.get(DETAILS_QUERY_PARAM)),
+    [searchParams],
+  )
+
+  const isDetailsOpen = selectedItemId !== null
 
   const loadItems = useCallback(async (searchTerm: string, page: number) => {
     setIsLoading(true)
@@ -54,6 +66,28 @@ export function HomePage() {
     void loadItems(lastSearch, currentPage)
   }, [currentPage, lastSearch, loadItems])
 
+  const closeDetails = () => {
+    if (!isDetailsOpen) {
+      return
+    }
+
+    setSearchParams(
+      (currentParams) => clearDetailsFromSearchParams(currentParams),
+      { replace: true },
+    )
+  }
+
+  const handleMainPanelClick = () => {
+    closeDetails()
+  }
+
+  const handleItemSelect = (itemId: number) => {
+    setSearchParams(
+      (currentParams) => applyDetailsToSearchParams(currentParams, itemId),
+      { replace: true },
+    )
+  }
+
   const handleSearch = () => {
     const trimmedSearch = searchInput.trim()
 
@@ -65,14 +99,17 @@ export function HomePage() {
     setSearchInput(trimmedSearch)
     setLastSearch(trimmedSearch)
     setSearchParams(
-      (currentParams) => applyPageToSearchParams(currentParams, 1),
+      (currentParams) => resetListSearchParams(currentParams),
       { replace: true },
     )
   }
 
   const handlePageChange = (page: number) => {
     setSearchParams(
-      (currentParams) => applyPageToSearchParams(currentParams, page),
+      (currentParams) => {
+        const nextParams = applyPageToSearchParams(currentParams, page)
+        return clearDetailsFromSearchParams(nextParams)
+      },
       { replace: true },
     )
   }
@@ -90,30 +127,44 @@ export function HomePage() {
   return (
     <main className="app-shell">
       <Header />
-      <Search
-        value={searchInput}
-        onInputChange={setSearchInput}
-        onSearch={handleSearch}
-      />
-      <ResultsSection
-        isLoading={isLoading}
-        errorMessage={errorMessage}
-        items={items}
-      />
-      {showPagination && (
-        <Pagination
-          currentPage={currentPage}
-          hasNextPage={items.length > 0}
-          onPageChange={handlePageChange}
-        />
-      )}
-      <button
-        type="button"
-        className="error-test-button"
-        onClick={triggerBoundaryError}
+      <div
+        className={`home-layout${isDetailsOpen ? ' home-layout--split' : ''}`}
       >
-        Trigger Error
-      </button>
+        <div className="home-layout__main" onClick={handleMainPanelClick}>
+          <Search
+            value={searchInput}
+            onInputChange={setSearchInput}
+            onSearch={handleSearch}
+          />
+          <ResultsSection
+            isLoading={isLoading}
+            errorMessage={errorMessage}
+            items={items}
+            selectedItemId={selectedItemId}
+            onItemSelect={handleItemSelect}
+          />
+          {showPagination && (
+            <Pagination
+              currentPage={currentPage}
+              hasNextPage={items.length > 0}
+              onPageChange={handlePageChange}
+            />
+          )}
+          <button
+            type="button"
+            className="error-test-button"
+            onClick={(event) => {
+              event.stopPropagation()
+              triggerBoundaryError()
+            }}
+          >
+            Trigger Error
+          </button>
+        </div>
+        <div className="home-layout__details">
+          <Outlet />
+        </div>
+      </div>
     </main>
   )
 }
