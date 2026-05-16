@@ -24,6 +24,8 @@ export default defineConfig({
         'src/**/*.spec.{ts,tsx}',
         'src/main.tsx',
         'src/test/setupTests.ts',
+        'src/test/fixtures.ts',
+        'src/test/appTestUtils.tsx',
         'src/types/**/*',
         'src/**/*.d.ts',
       ],

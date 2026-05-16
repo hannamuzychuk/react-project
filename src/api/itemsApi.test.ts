@@ -106,6 +106,15 @@ describe('fetchItems', () => {
     })
   })
 
+  it('throws error when single item request fails', async () => {
+    mockFetchResponse({
+      ok: false,
+      status: 404,
+    })
+
+    await expect(fetchItemById(99)).rejects.toThrow('Request failed with status 404')
+  })
+
   it('does not append brand query when search term is empty after trim', async () => {
     const fetchSpy = mockFetchResponse({
       ok: true,

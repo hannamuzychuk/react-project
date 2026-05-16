@@ -46,6 +46,20 @@ describe('ItemDetailsPanel', () => {
     expect(mockedFetchItemById).toHaveBeenCalledWith(1)
   })
 
+  it('shows error message when item details request fails', async () => {
+    mockedFetchItemById.mockRejectedValueOnce(new Error('API failed'))
+
+    render(
+      <MemoryRouter initialEntries={['/?details=1']}>
+        <ItemDetailsPanel />
+      </MemoryRouter>,
+    )
+
+    expect(
+      await screen.findByText(/could not load item details/i),
+    ).toBeInTheDocument()
+  })
+
   it('removes details query param when close button is clicked', async () => {
     mockedFetchItemById.mockResolvedValueOnce({
       id: 1,

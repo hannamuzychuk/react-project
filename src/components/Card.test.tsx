@@ -42,4 +42,29 @@ describe('Card', () => {
 
     expect(onSelect).toHaveBeenCalledWith(1)
   })
+
+  it('calls onSelect when Enter or Space is pressed', () => {
+    const onSelect = vi.fn()
+
+    render(
+      <Card
+        item={{
+          id: 2,
+          name: 'Mascara',
+          description: 'Waterproof',
+          imageUrl: null,
+        }}
+        isSelected={false}
+        onSelect={onSelect}
+      />,
+    )
+
+    const card = screen.getByRole('button', { name: /mascara/i })
+
+    fireEvent.keyDown(card, { key: 'Enter' })
+    fireEvent.keyDown(card, { key: ' ' })
+
+    expect(onSelect).toHaveBeenCalledTimes(2)
+    expect(onSelect).toHaveBeenCalledWith(2)
+  })
 })

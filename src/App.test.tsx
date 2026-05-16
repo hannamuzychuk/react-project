@@ -1,38 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import {
-  MemoryRouter,
-  RouterProvider,
-  createMemoryRouter,
-} from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchItemById, fetchItems } from './api/itemsApi'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SEARCH_TERM_STORAGE_KEY } from './constants/storage'
-import { AboutPage } from './pages/AboutPage'
-import { HomeLayout } from './pages/HomeLayout'
-import { ItemDetailsPanel } from './pages/ItemDetailsPanel'
-import { NotFoundPage } from './pages/NotFoundPage'
+import { renderAppAt } from './test/appTestUtils'
 import { createDeferredPromise } from './test/testUtils'
-
-function renderAppAt(initialEntry: string) {
-  const router = createMemoryRouter(
-    [
-      {
-        path: '/',
-        element: <HomeLayout />,
-        children: [{ index: true, element: <ItemDetailsPanel /> }],
-      },
-      { path: '/about', element: <AboutPage /> },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-    { initialEntries: [initialEntry] },
-  )
-
-  render(<RouterProvider router={router} />)
-
-  return router
-}
 
 vi.mock('./api/itemsApi', () => ({
   fetchItems: vi.fn(),
