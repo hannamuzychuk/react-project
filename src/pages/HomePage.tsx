@@ -1,117 +1,87 @@
-import { Component } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { fetchItems } from '../api/itemsApi'
 import { Header } from '../components/Header'
 import { ResultsSection } from '../components/ResultsSection'
 import { Search } from '../components/Search'
 import { SEARCH_TERM_STORAGE_KEY } from '../constants/storage'
+import { useLocalStorage } from '../hooks/useLocalStorage'
 import type { Item } from '../types/items'
 import '../App.css'
 
-interface HomePageState {
-  searchInput: string
-  lastSearch: string
-  items: Item[]
-  isLoading: boolean
-  errorMessage: string | null
-  shouldCrash: boolean
-}
+export function HomePage() {
+  const [storedSearch, setStoredSearch] = useLocalStorage(
+    SEARCH_TERM_STORAGE_KEY,
+    '',
+  )
+  const [searchInput, setSearchInput] = useState(storedSearch)
+  const [lastSearch, setLastSearch] = useState(storedSearch)
+  const [items, setItems] = useState<Item[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [shouldCrash, setShouldCrash] = useState(false)
 
-export class HomePage extends Component<object, HomePageState> {
-  state: HomePageState = {
-    searchInput: '',
-    lastSearch: '',
-    items: [],
-    isLoading: false,
-    errorMessage: null,
-    shouldCrash: false,
-  }
+  const loadItems = useCallback(async (searchTerm: string) => {
+    setIsLoading(true)
+    setErrorMessage(null)
 
-  componentDidMount() {
-    const storedSearchTerm = localStorage.getItem(SEARCH_TERM_STORAGE_KEY) ?? ''
-    this.setState(
-      {
-        searchInput: storedSearchTerm,
-        lastSearch: storedSearchTerm,
-      },
-      () => {
-        void this.loadItems(storedSearchTerm)
-      },
-    )
-  }
+    try {
+      const fetchedItems = await fetchItems(searchTerm, 1)
+      setItems(fetchedItems)
+    } catch {
+      setItems([])
+      setErrorMessage('Could not load data. Please try again later.')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
 
-  setSearchInput = (searchInput: string) => {
-    this.setState({ searchInput })
-  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial API load on mount
+    void loadItems(storedSearch)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
+  }, [])
 
-  handleSearch = () => {
-    const trimmedSearch = this.state.searchInput.trim()
+  const handleSearch = () => {
+    const trimmedSearch = searchInput.trim()
 
-    if (trimmedSearch === this.state.lastSearch) {
+    if (trimmedSearch === lastSearch) {
       return
     }
 
-    localStorage.setItem(SEARCH_TERM_STORAGE_KEY, trimmedSearch)
-
-    this.setState(
-      {
-        searchInput: trimmedSearch,
-        lastSearch: trimmedSearch,
-      },
-      () => {
-        void this.loadItems(trimmedSearch)
-      },
-    )
+    setStoredSearch(trimmedSearch)
+    setSearchInput(trimmedSearch)
+    setLastSearch(trimmedSearch)
+    void loadItems(trimmedSearch)
   }
 
-  triggerBoundaryError = () => {
-    this.setState({ shouldCrash: true })
+  const triggerBoundaryError = () => {
+    setShouldCrash(true)
   }
 
-  loadItems = async (searchTerm: string) => {
-    this.setState({
-      isLoading: true,
-      errorMessage: null,
-    })
-
-    try {
-      const items = await fetchItems(searchTerm, 1)
-      this.setState({ items })
-    } catch {
-      this.setState({
-        items: [],
-        errorMessage: 'Could not load data. Please try again later.',
-      })
-    } finally {
-      this.setState({ isLoading: false })
-    }
+  if (shouldCrash) {
+    throw new Error('Simulated application crash')
   }
 
-  render() {
-    if (this.state.shouldCrash) {
-      throw new Error('Simulated application crash')
-    }
-
-    return (
-      <main className="app-shell">
-        <Header />
-        <Search
-          value={this.state.searchInput}
-          onInputChange={this.setSearchInput}
-          onSearch={this.handleSearch}
-        />
-        <ResultsSection
-          isLoading={this.state.isLoading}
-          errorMessage={this.state.errorMessage}
-          items={this.state.items}
-        />
-        <button
-          type="button"
-          className="error-test-button"
-          onClick={this.triggerBoundaryError}
-        >
-          Trigger Error
-        </button>
-      </main>
-    )
-  }
+  return (
+    <main className="app-shell">
+      <Header />
+      <Search
+        value={searchInput}
+        onInputChange={setSearchInput}
+        onSearch={handleSearch}
+      />
+      <ResultsSection
+        isLoading={isLoading}
+        errorMessage={errorMessage}
+        items={items}
+      />
+      <button
+        type="button"
+        className="error-test-button"
+        onClick={triggerBoundaryError}
+      >
+        Trigger Error
+      </button>
+    </main>
+  )
 }
