@@ -1,4 +1,3 @@
-import { Component } from 'react'
 import type { Item } from '../types/items'
 import { CardList } from './CardList'
 import { ErrorMessage } from './ErrorMessage'
@@ -10,17 +9,17 @@ interface ResultsSectionProps {
   items: Item[]
 }
 
-export class ResultsSection extends Component<ResultsSectionProps> {
-  render() {
-    const { isLoading, errorMessage, items } = this.props
-
-    return (
-      <section className="results-section">
-        <h2>Results</h2>
-        {isLoading && <LoadingIndicator />}
-        {!isLoading && errorMessage && <ErrorMessage message={errorMessage} />}
-        {!isLoading && !errorMessage && <CardList items={items} />}
-      </section>
-    )
-  }
+export function ResultsSection({
+  isLoading,
+  errorMessage,
+  items,
+}: ResultsSectionProps) {
+  return (
+    <section className="results-section">
+      <h2>Results</h2>
+      {isLoading && <LoadingIndicator />}
+      {!isLoading && errorMessage && <ErrorMessage message={errorMessage} />}
+      {!isLoading && !errorMessage && <CardList items={items} />}
+    </section>
+  )
 }
