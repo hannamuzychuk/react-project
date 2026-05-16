@@ -198,6 +198,26 @@ describe('App', () => {
     })
   })
 
+  it('shows 404 page with return link for unknown routes', () => {
+    render(
+      <MemoryRouter initialEntries={['/unknown-path']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: /page not found/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/does not exist or may have been moved/i),
+    ).toBeInTheDocument()
+
+    const homeLink = screen.getByRole('link', {
+      name: /back to product search/i,
+    })
+    expect(homeLink).toHaveAttribute('href', '/')
+  })
+
   it('shows boundary fallback when trigger error button is clicked', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
